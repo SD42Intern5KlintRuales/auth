@@ -42,7 +42,8 @@ public class AuthService {
 
         User user = new User(
                 generateUserId(),
-                request.name(),
+                request.firstName(),
+                request.lastName(),
                 request.email(),
                 passwordEncoder.encode(request.password()),
                 "ROLE_USER"

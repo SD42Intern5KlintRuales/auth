@@ -1,5 +1,6 @@
 package com.example.demo.security;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jws;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -43,8 +44,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-
-        String email = jwtService.extractUsername(token);
+        String email = null;
+        try {
+            email = jwtService.extractUsername(token);
+        } catch (ExpiredJwtException e){
+            System.out.println("JWT expired");
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         if(email != null && SecurityContextHolder.getContext().getAuthentication() == null){
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);

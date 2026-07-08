@@ -10,7 +10,8 @@ public class User {
     @Column(name = "user_id")
     private String userId;
 
-    private String name;
+    private String firstName;
+    private String lastName;
 
     @Column(unique = true)
     private String email;
@@ -22,9 +23,10 @@ public class User {
     public User() {
     }
 
-    public User(String id, String name, String email, String password, String role) {
+    public User(String id, String firstName, String lastName, String email, String password, String role) {
         this.userId = id;
-        this.name = name;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.role = role;
@@ -34,8 +36,12 @@ public class User {
         return userId;
     }
 
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
     }
 
     public String getEmail() {
@@ -54,8 +60,12 @@ public class User {
         this.userId = id;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public void setEmail(String email) {
