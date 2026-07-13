@@ -11,14 +11,21 @@ import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import com.example.demo.dto.ChangeEisenhowerRequest;
+import com.example.demo.entity.EisenhowerQuadrant;
 
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 @Service
 public class TaskService {
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+
+    private record EisenhowerValues(Boolean urgent, Boolean important) {
+    }
 
     public TaskService(TaskRepository taskRepository, UserRepository userRepository){
         this.taskRepository = taskRepository;
@@ -140,6 +147,51 @@ public class TaskService {
         return mapToResponse(updatedTask);
     }
 
+    public TaskResponse changeTaskEisenhower(String taskId, ChangeEisenhowerRequest request){
+        Task task = findTaskById(taskId);
+
+        EisenhowerValues values = getEisenhowerValues(request.quadrant());
+
+        task.updateEisenhower(
+                request.quadrant(),
+                values.urgent(),
+                values.important()
+        );
+
+        Task updatedTask = taskRepository.save(task);
+
+        return mapToResponse(updatedTask);
+    }
+
+    public List<TaskResponse> getTasksByEisenhowerQuadrant(String email, EisenhowerQuadrant quadrant){
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return taskRepository
+                .findByUserUserIdAndEisenhowerQuadrant(user.getId(), quadrant)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public Map<EisenhowerQuadrant, Long> getEisenhowerAnalytics(String email){
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String userId = user.getId();
+
+        Map<EisenhowerQuadrant, Long> analytics = new EnumMap<>(EisenhowerQuadrant.class);
+
+        for (EisenhowerQuadrant quadrant : EisenhowerQuadrant.values()) {
+            analytics.put(
+                    quadrant,
+                    taskRepository.countByUserUserIdAndEisenhowerQuadrant(userId, quadrant)
+            );
+        }
+
+        return analytics;
+    }
+
     public void deleteTask(String taskId){
         Task task = findTaskById(taskId);
 
@@ -164,8 +216,20 @@ public class TaskService {
                 task.getDueDate(),
                 task.getCreatedAt(),
                 task.getUpdatedAt(),
-                task.getUser().getId()
+                task.getUser().getId(),
+                task.getEisenhowerQuadrant(),
+                task.getUrgent(),
+                task.getImportant()
         );
     }
+    private EisenhowerValues getEisenhowerValues(EisenhowerQuadrant quadrant){
+        return switch (quadrant) {
+            case DO_FIRST -> new EisenhowerValues(true, true);
+            case DECIDE -> new EisenhowerValues(false, true);
+            case DELEGATE -> new EisenhowerValues(true, false);
+            case DELETE -> new EisenhowerValues(false, false);
+        };
+    }
+
 }
 

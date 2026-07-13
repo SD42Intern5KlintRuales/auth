@@ -9,8 +9,11 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.dto.ChangeEisenhowerRequest;
+import com.example.demo.entity.EisenhowerQuadrant;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -71,5 +74,32 @@ public class TaskController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTask(@PathVariable String taskId){
         taskService.deleteTask(taskId);
+    }
+
+    @PatchMapping("/tasks/{taskId}/eisenhower")
+    public TaskResponse changeTaskEisenhower(
+            @PathVariable String taskId,
+            @Valid @RequestBody ChangeEisenhowerRequest request
+    ){
+        return taskService.changeTaskEisenhower(taskId, request);
+    }
+
+    @GetMapping("/users/tasks/eisenhower")
+    public List<TaskResponse> getTasksByEisenhowerQuadrant(
+            Authentication authentication,
+            @RequestParam EisenhowerQuadrant quadrant
+    ){
+        String email = authentication.getName();
+
+        return  taskService.getTasksByEisenhowerQuadrant(email, quadrant);
+    }
+
+    @GetMapping("/users/tasks/eisenhower/analytics")
+    public Map<EisenhowerQuadrant, Long> getEisenhowerAnalytics(
+            Authentication authentication
+    ){
+        String email = authentication.getName();
+
+        return taskService.getEisenhowerAnalytics(email);
     }
 }

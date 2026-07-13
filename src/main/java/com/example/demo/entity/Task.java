@@ -33,6 +33,12 @@ public class Task {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Enumerated(EnumType.STRING)
+    private EisenhowerQuadrant eisenhowerQuadrant;
+
+    private Boolean urgent;
+    private Boolean important;
+
     public Task(){
 
     }
@@ -84,6 +90,12 @@ public class Task {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public void updateEisenhower(EisenhowerQuadrant quadrant, Boolean urgent, Boolean important) {
+        this.eisenhowerQuadrant = quadrant;
+        this.urgent = urgent;
+        this.important = important;
+    }
+
     public String getTaskId() {
         return taskId;
     }
@@ -106,6 +118,18 @@ public class Task {
 
     public LocalDateTime getCreatedAt(){
         return createdAt;
+    }
+
+    public EisenhowerQuadrant getEisenhowerQuadrant() {
+        return eisenhowerQuadrant;
+    }
+
+    public Boolean getUrgent() {
+        return urgent;
+    }
+
+    public Boolean getImportant() {
+        return important;
     }
 
     public LocalDateTime getUpdatedAt() {
@@ -146,5 +170,17 @@ public class Task {
 
     public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public void setEisenhowerQuadrant(EisenhowerQuadrant eisenhowerQuadrant) {
+        this.eisenhowerQuadrant = eisenhowerQuadrant;
+    }
+
+    public void setUrgent(Boolean urgent) {
+        this.urgent = urgent;
+    }
+
+    public void setImportant(Boolean important) {
+        this.important = important;
     }
 }

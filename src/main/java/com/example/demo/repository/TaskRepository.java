@@ -1,5 +1,6 @@
 package com.example.demo.repository;
 
+import com.example.demo.entity.EisenhowerQuadrant;
 import com.example.demo.entity.Task;
 import com.example.demo.entity.TaskStatus;
 import com.example.demo.entity.TaskPriority;
@@ -13,4 +14,7 @@ public interface TaskRepository extends JpaRepository<Task, String> {
     long countByUserUserIdAndStatus(String userId, TaskStatus status);
     long countByUserUserIdAndPriority(String userId, TaskPriority priority);
     List<Task> findByUserUserIdOrderByCreatedAtDesc(String userId);
+
+    List<Task> findByUserUserIdAndEisenhowerQuadrant(String userId, EisenhowerQuadrant quadrant);
+    long countByUserUserIdAndEisenhowerQuadrant(String userId, EisenhowerQuadrant quadrant);
 }

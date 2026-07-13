@@ -1,5 +1,6 @@
 package com.example.demo.dto;
 
+import com.example.demo.entity.EisenhowerQuadrant;
 import com.example.demo.entity.TaskPriority;
 import com.example.demo.entity.TaskStatus;
 
@@ -15,6 +16,9 @@ public record TaskResponse(
         LocalDate dueDate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        String userId
+        String userId,
+        EisenhowerQuadrant eisenhowerQuadrant,
+        Boolean urgent,
+        Boolean important
 ) {
 }
